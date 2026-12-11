@@ -282,9 +282,9 @@
       <div class="empty" id="emptyState">条件に合う記事がありません。キーワードを変えてみてください。</div>
 
       <div class="meter" aria-label="最初の10本の進捗">
-        <div class="meter-head"><b>最初の10本の進捗</b><span>公開中 2本 ／ アウトライン 8本</span></div>
-        <div class="meter-track"><div class="meter-fill" style="width:20%"></div></div>
-        <p>薄い記事の量産はしません。1本ごとに事実確認と最終承認を通してから公開します。残り8本はアウトライン（書くことの設計）まで出来ていて、カードから内容を確認できます。</p>
+        <div class="meter-head"><b>最初の10本の進捗</b><span>公開中 3本 ／ アウトライン 7本</span></div>
+        <div class="meter-track"><div class="meter-fill" style="width:30%"></div></div>
+        <p>薄い記事の量産はしません。1本ごとに事実確認と最終承認を通してから公開します。残り7本はアウトライン（書くことの設計）まで出来ていて、カードから内容を確認できます。</p>
       </div>
     </section>
 
@@ -661,11 +661,110 @@ context.SaveChanges();  // 保存はこの1か所だけ</pre>
       <p>要件が「アップロードから登録までを1回の操作で終わらせる」形だったので、その範囲では足りました。検証結果を持ち越す要件が出てきたら、そのときはステージングを足すと思います。</p>
     `
   },
-  { id: 3, cat: "移行", status: "outline", statusLabel: "アウトライン", time: "準備中",
-    title: "ASP.NET MVC 5から.NET 10への移行：Razor Pagesスケルトンから始める",
-    excerpt: "全部を一気に移さない。Razor Pagesのスケルトンで土台を先に作り、画面を1つずつ載せ替える進め方。",
+  {
+    id: 3, cat: "移行", status: "live", statusLabel: "公開中", time: "約6分", date: "2026年12月11日",
+    title: "環境が決まる前に作った先行プロトタイプ：Razor Pagesスケルトンを先に作る進め方",
+    excerpt: "移行先の環境が決まる前に、.NET 10とRazor Pagesで先行プロトタイプを作った記録。スケルトンを先に用意し、画面を1つずつ作り直す進め方。",
     tags: [".NET 10", "Razor Pages", "移行"],
-    points: ["いきなり全画面を移さず、スケルトン（土台）から作る理由","認証・レイアウト・共通基盤を先に固めると後が楽になる話","MVC 5 の考え方を持ち込みすぎないための線引き","移行中に旧・新を並行させる期間の扱い"] },
+    body: `
+      <h2>はじめに</h2>
+      <p>移行先の環境が決まる前に、.NET 10とRazor Pagesで先行プロトタイプを作りました。対象にしたのは、ASP.NET MVC 5 / .NET Framework 4.7.2 / EF6 6.5.1で作るIT資産管理の業務システムです。本番システムは画面17本と帳票1本、業務フロー8本で構成されています。このプロトタイプを本番環境へ移行することは行っていません。</p>
+      <p>プロトタイプでは、本番と同じテーブル群を作り直し、画面を18本作りました。設計判断の記録（ADR）は1件残しました。環境の決定を待つ間に、Razor Pagesで画面を作る進め方と、EF Coreへの書き換えで生じる違いを確かめることが目的でした。</p>
+      <p>以下、業務画面を作る前の共通部分をスケルトン（土台）と呼びます。まずスケルトンを用意し、その後で画面を1つずつ作り直しました。</p>
+      <div class="callout">注記：社内システム名、テーブル名、画面名は汎用的な表現に置き換えています。実データは使っていません。</div>
+      <h2>スケルトンの中身</h2>
+      <p>スケルトンには業務画面を入れず、起動処理、共通レイアウト、設定、データベース接続を用意しました。</p>
+      <ul>
+      <li>起動処理とサービスの登録</li>
+      <li>共通レイアウトと、画面を追加していく構成</li>
+      <li>設定ファイル（接続文字列など）</li>
+      <li>EF CoreのDbContextと、接続を確認するための画面</li>
+      </ul>
+      <p>画面を追加する前に、共通レイアウトで画面を表示し、データベースを参照できる状態を確認しました。接続確認のための画面は、業務画面を作り始める前に、表示と参照の経路を通すためだけに用意しました。</p>
+      <p>起動処理を一般化すると、次のような形になります。実際のコードそのものではありません。</p>
+      <pre>// 例：Razor Pagesスケルトンの起動処理（考え方を示す最小構成）
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddRazorPages();
+builder.Services.AddDbContext&lt;AppDbContext&gt;(options =&gt;
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+
+var app = builder.Build();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthorization();
+app.MapRazorPages();
+app.Run();</pre>
+      <p>MVC 5のGlobal.asaxに書いていた起動処理は、プロトタイプではProgram.csへ寄せました。設定はweb.configからappsettings.jsonへ移ります。接続文字列を書く場所が変わると、環境ごとに値を差し替える手順も変わるため、スケルトンの段階で決めました。</p>
+      <h2>スケルトンを先に作る理由</h2>
+      <p>画面が動かないとき、原因をその画面の作りに絞れます。起動、レイアウト、データベース接続を先に確認しておくためです。</p>
+      <p>進み具合も数えやすくなります。スケルトンが動いた後は、残りの作業を作り直す画面の本数で数えられます。</p>
+      <p>共通レイアウトや設定の持ち方を後から変えると、作り終えた画面へ広く影響します。影響範囲の大きい決めごとは、画面が増える前に済ませました。</p>
+      <h2>画面を作り直す進め方</h2>
+      <p>画面は、次の単位で1つずつ作り直しました。</p>
+      <ol>
+      <li>設計資料（画面設計書、画面遷移図、ER図）と照らし合わせて、表示内容と更新内容を確認する</li>
+      <li>Razor Pages側にページを作り、処理をPageModelへ寄せる</li>
+      <li>データベースへのアクセスをEF Coreで書き直す</li>
+      <li>設計資料と照らし合わせて、表示と動作を確認する</li>
+      </ol>
+      <p>処理はページとPageModelにまとめました。業務ルールは設計資料に合わせ、処理の配置を決める作業と分けました。</p>
+      <p>1画面が終わるごとに設計資料との確認まで済ませてから、次へ進みました。まとめて作ってから確認すると、違いが出たときに、どの画面で生じたかを追いにくくなります。</p>
+      <p>PageModelの形を一般化すると、次のようになります。</p>
+      <pre>// 例：PageModelの形（考え方を示す例）
+public class IndexModel : PageModel
+{
+    private readonly AppDbContext _db;
+
+    public IndexModel(AppDbContext db) =&gt; _db = db;
+
+    public IList&lt;Item&gt; Items { get; private set; } = new List&lt;Item&gt;();
+
+    public async Task OnGetAsync()
+    {
+        Items = await _db.Items.AsNoTracking().ToListAsync();
+    }
+}</pre>
+      <p>ASP.NET Coreでは、DbContextをコンストラクターで受け取る形が標準です。DbContextを自前でnewする書き方は、この形に直しました。</p>
+      <h2>画面を作る順番</h2>
+      <p>最初に作ったのは、参照だけの一覧画面です。表示とクエリを確認しやすく、入力チェックや状態の持ち方を含まないためです。登録や更新のある画面はその後に回し、出力系は最後にしました。</p>
+      <p>順番を決めるときは、1画面で確認する内容が少ないものから始めました。画面の種類が増えるにつれて、入力値の扱いと更新時の確認が加わります。</p>
+      <h2>MVC 5との違い</h2>
+      <p>プロトタイプを作る中で確認した違いは、次のあたりです。どれも一般論として知られている話ですが、画面を作る段になると、1つずつ確認が必要でした。</p>
+      <ul>
+      <li>設定を書くファイルがweb.configからappsettings.jsonへ変わる。環境ごとの差し替え方も変わる</li>
+      <li>依存性の注入が標準で組み込まれている。DbContextやサービスはコンストラクターで受け取る</li>
+      <li>静的ファイルの扱いが変わる。MVC 5でバンドルしていたスクリプトやスタイルは、wwwrootへ置く形になる</li>
+      <li>フィルターなどで横断的に入れていた処理は、ミドルウェアやRazor Pagesの仕組みへの置き換えが必要になる</li>
+      </ul>
+      <p>データベースへのアクセスについては、次の節で触れます。</p>
+      <h2>EF6とEF Coreの書き換え</h2>
+      <p>データベースへのアクセスはEF6からEF Coreへ書き換えました。登録と注入の形、参照クエリの書き方、発行SQLの確認で気をつけた点は、別の記事<a href="#article-7" data-open-link="7">「先行プロトタイプで触ったEF Core：本番のEF6との違いと確認の型」</a>にまとめました。ここでは、進め方に関わる点だけを書きます。</p>
+      <p>作り直しで気をつけたのは、EF6で動いていたクエリを、そのままの形で持ち込まないことです。発行されるSQLが変わることがあるため、画面ごとに件数と表示を設計資料と比べました。</p>
+      <h2>設計資料との照らし合わせ</h2>
+      <p>作り直した画面は、設計資料と照らし合わせて確認しました。確認したのは次の5点です。</p>
+      <ul>
+      <li>一覧の件数</li>
+      <li>一覧の並び順</li>
+      <li>検索条件を変えたときの結果</li>
+      <li>入力チェックのエラーが出る場面と文言</li>
+      <li>画面の遷移先</li>
+      </ul>
+      <p>確認する観点を先にそろえておくと、画面ごとに確認の深さがぶれません。目視で済ませる範囲も、画面を作る前に決めました。</p>
+      <h2>プロトタイプの確認項目</h2>
+      <ul>
+      <li>☐ スケルトンだけで起動、レイアウト、データベース接続が通っているか</li>
+      <li>☐ 設定を書くファイルと、環境ごとの差し替え方を決めたか</li>
+      <li>☐ 画面を作り直す順番を決めたか</li>
+      <li>☐ 業務ルールを設計資料に合わせているか</li>
+      <li>☐ 発行SQL、件数、並び順、検索結果が設計資料と合うか</li>
+      <li>☐ 入力チェックと遷移先を画面ごとに確認したか</li>
+      </ul>
+      <h2>おわりに</h2>
+      <p>このプロトタイプは、本番環境が伝えられていない段階で作ったものです。本番では使えないと分かった時点で切り上げ、コードは破棄しました。本番側の画面構成は、後になって、このプロトタイプの構成に合わせて作られました。</p>
+      <p>それでも、スケルトンを先に作り、画面を1つずつ作り直す進め方を確認できました。EF6とEF Coreの違いも、画面を作りながら洗い出せました。プロトタイプ自体は残りませんでしたが、進め方と違いの確認結果は残り、全くの無駄にはなりませんでした。次に同じ進め方を使う場面では、スケルトンの範囲と確認項目を先に決めるところから始めます。</p>
+    `
+  },
   { id: 4, cat: "設計", status: "outline", statusLabel: "アウトライン", time: "準備中",
     title: "Excel画面設計書とER図とPlantUML：17画面の設計をどうまとめたか",
     excerpt: "画面17本の設計を、Excel画面設計書・ER図・PlantUMLの業務フロー8本でまとめた進め方。属人化しないための型。",
@@ -771,7 +870,7 @@ function openArticle(id){
   badge.className = 'badge ' + (a.status === 'live' ? 'badge-live' : 'badge-outline');
   document.getElementById('rTitle').textContent = a.title;
   document.getElementById('rNo').textContent = 'No.' + String(a.id).padStart(2,'0') + ' / 最初の10本';
-  document.getElementById('rTime').textContent = a.status === 'live' ? '読了目安 ' + a.time : 'ステータス：アウトライン（本文は準備中）';
+  document.getElementById('rTime').textContent = a.status === 'live' ? '読了目安 ' + a.time + (a.date ? ' ・ 公開日 ' + a.date : '') : 'ステータス：アウトライン（本文は準備中）';
   document.getElementById('rTags').textContent = a.tags.join(' / ');
   document.getElementById('rPr').style.display = a.status === 'live' ? 'block' : 'none';
   document.getElementById('rBody').innerHTML = a.status === 'live' ? liveBody(a) : outlineBody(a);
@@ -801,6 +900,13 @@ document.getElementById('brandHome').addEventListener('click', function(e){
 });
 document.querySelectorAll('[data-open]').forEach(function(el){
   el.addEventListener('click', function(){ openArticle(parseInt(el.getAttribute('data-open'), 10)); });
+});
+/* 記事本文中の他記事へのリンク */
+document.getElementById('rBody').addEventListener('click', function(e){
+  var link = e.target.closest('[data-open-link]');
+  if(!link) return;
+  e.preventDefault();
+  openArticle(parseInt(link.getAttribute('data-open-link'), 10));
 });
 
 /* progress + totop */
