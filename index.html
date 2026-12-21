@@ -282,9 +282,9 @@
       <div class="empty" id="emptyState">条件に合う記事がありません。キーワードを変えてみてください。</div>
 
       <div class="meter" aria-label="最初の10本の進捗">
-        <div class="meter-head"><b>最初の10本の進捗</b><span>公開中 6本 ／ アウトライン 4本</span></div>
-        <div class="meter-track"><div class="meter-fill" style="width:60%"></div></div>
-        <p>薄い記事の量産はしません。1本ごとに事実確認と最終承認を通してから公開します。残り4本はアウトライン（書くことの設計）まで出来ていて、カードから内容を確認できます。</p>
+        <div class="meter-head"><b>最初の10本の進捗</b><span>公開中 7本 ／ アウトライン 3本</span></div>
+        <div class="meter-track"><div class="meter-fill" style="width:70%"></div></div>
+        <p>薄い記事の量産はしません。1本ごとに事実確認と最終承認を通してから公開します。残り3本はアウトライン（書くことの設計）まで出来ていて、カードから内容を確認できます。</p>
       </div>
     </section>
 
@@ -1051,11 +1051,78 @@ public void 画面の層はデータアクセス層を参照しない()
       <p>次にプロジェクトの土台を作る機会があったら、依存方向のテストだけでも最初から本番側に入れておくつもりです。結果として捨てた試行でも、判断の部分は残ります。今回の22件は、その確認になりました。</p>
     `
   },
-  { id: 7, cat: "実装", status: "outline", statusLabel: "アウトライン", time: "準備中",
-    title: "EF Core 10のLeftJoinとExecuteUpdateを業務クエリに使う",
-    excerpt: "EF Core 10のLeftJoinとExecuteUpdateを、業務のクエリに当てはめたときの考え方。EF6の現場記録とは別の、新しい側の話。",
-    tags: ["EF Core 10", ".NET 10", "LINQ"],
-    points: ["LeftJoinで外部結合を書くときの読み方と、業務クエリでの使いどころ","ExecuteUpdateで一括更新をSQLに寄せる場面と、使わない場面","EF6時代の書き方との違いでつまずくポイント","発行SQLを確認しながら進める進め方"] },
+  {
+    id: 7, cat: "実装", status: "live", statusLabel: "公開中", time: "約5分", date: "2026年12月21日",
+    title: "先行プロトタイプで触ったEF Core：本番のEF6との違いと確認の型",
+    excerpt: "環境が決まる前に作って破棄した先行プロトタイプで触ったEF Coreの記録。DbContextの登録と注入、参照クエリ、発行SQLの確認の型と、本番のEF6に持ち帰ったもの。",
+    tags: ["EF Core", "EF6", "発行SQL"],
+    body: `
+      <h2>はじめに</h2>
+      <p>このブログの本番の話は、ASP.NET MVC 5とEF6 6.5.1のシステムです。画面17本と帳票1本で、移行はしていません。EF Coreに触ったのは、その前に作って破棄した<a href="#article-3" data-open-link="3">先行プロトタイプ</a>の中だけです。</p>
+      <p>環境が決まる前の段階で、.NET 10とRazor Pagesを使い、本番と同じテーブル群を作り直すプロトタイプを作りました。画面は18本です。そこでEF Coreを触り、DbContextの登録、参照クエリ、発行SQLの確認までを試しました。プロトタイプは採用されず、本番はEF6のまま進みました。</p>
+      <p>この記事は、そのプロトタイプで確認できた範囲の記録です。LeftJoinとExecuteUpdateは使っていないので、触れません。</p>
+      <div class="callout">注記：社内システム名、データベース名、テーブル名、画面名は汎用的な表現に置き換えています。実データは使っていません。コードは考え方を示す例です。</div>
+      <h2>プロトタイプの位置づけ</h2>
+      <p>プロトタイプを作った目的は、環境が決まる前に、新しい側でどこまで書けるかを見ておくことでした。本番のテーブル群をそのまま作り直し、画面18本を用意しました。</p>
+      <p>結果として、このプロトタイプは破棄しました。環境は従来の構成に決まり、EF Coreのコードは本番に入っていません。</p>
+      <p>手元に残ったのは、EF Coreで手を動かしたときの確認の手順です。登録のしかた、クエリの書き方、発行SQLの見方。この確認は、本番のEF6の作業にも戻して使っています。</p>
+      <h2>DbContextの登録と注入</h2>
+      <p>EF6の側では、DbContextは使う場所で生成する書き方が中心でした。EF Coreでは、起動時にAddDbContextで登録し、画面側はコンストラクタで受け取ります。</p>
+      <pre>// 例：起動時の登録
+builder.Services.AddDbContext&lt;AppDbContext&gt;(options =&gt;
+    options.UseSqlServer(connectionString));</pre>
+      <pre>// 例：PageModelでの受け取り
+public class IndexModel : PageModel
+{
+    private readonly AppDbContext _context;
+
+    public IndexModel(AppDbContext context)
+    {
+        _context = context;
+    }
+}</pre>
+      <p>自分が手を止めたのは、この登録まわりです。登録する場所、寿命の設定、接続文字列の渡し方。EF6の書き方をそのまま持ってくると動かないので、最初にここを確認しました。クエリの書き方の細部より先に、土台の形の違いで引っかかった、というのが正直なところです。</p>
+      <h2>参照クエリの形</h2>
+      <p>プロトタイプで書いたクエリは、一覧や参照の読み取りが中心でした。形はEF6のときと大きく変わりません。</p>
+      <pre>// 例：読み取り専用の参照クエリ
+var rows = await _context.Devices
+    .AsNoTracking()
+    .OrderBy(d =&gt; d.Name)
+    .Select(d =&gt; new { d.Id, d.Name, d.Status })
+    .ToListAsync();</pre>
+      <p>読み取りでは変更追跡を切り、並び替えを明示し、射影で必要な列だけを取ります。この確認の順番は、プロトタイプで身につけたものです。</p>
+      <p>件数の突き合わせも同じです。画面に出す前に、条件だけの件数と、実際に取れた件数を並べて見ます。書き方が多少変わっても、件数を突き合わせる手順は同じでした。</p>
+      <p>なお、プロトタイプで試したのは読み取り側だけです。登録や更新の処理は書いていないので、SaveChangesのまわりの動きは確認していません。この記事で書けるのは、参照クエリの範囲までです。</p>
+      <h2>発行SQLの確認</h2>
+      <p>EF6では、発行SQLをログで見ていました。EF Coreでは、実行前にToQueryStringで文字列として取り出せます。</p>
+      <pre>// 例：発行されるSQLの確認
+var query = _context.Devices
+    .AsNoTracking()
+    .Where(d =&gt; d.Status == "貸出中")
+    .OrderBy(d =&gt; d.Name);
+
+var sql = query.ToQueryString();</pre>
+      <p>思ったとおりのWHEREとORDER BYになっているか、余分な列を取っていないか。プロトタイプでも、クエリを書くたびにこの確認を入れました。発行SQLは、実行時のログでも見られます。確認の手段が複数あること自体は、EF6のときと同じでした。最初にSQLを見る進め方は、このプロトタイプで身につけました。あとから本番で<a href="#article-1" data-open-link="1">一覧の初回表示を直したとき</a>も、出発点は発行SQLでした。</p>
+      <h2>本番に持ち帰ったもの</h2>
+      <p>プロトタイプは破棄しましたが、確認の型は本番に戻しました。</p>
+      <ul>
+      <li>発行SQLを見る</li>
+      <li>読み取りでは変更追跡を切る</li>
+      <li>件数を突き合わせる</li>
+      </ul>
+      <p>この確認は、EF6でもEF Coreでも同じでした。一方で、登録と注入の形は2つで違っていて、そこは触るたびに確認が要ります。違いが残る場所と、同じで済む場所が分かったことは、プロトタイプを捨てたあとも手元に残りました。</p>
+      <h2>チェックリスト</h2>
+      <ul>
+      <li>☐ DbContextの登録場所と、画面側の受け取り方を確認したか</li>
+      <li>☐ 読み取りのクエリで、変更追跡を切ったか</li>
+      <li>☐ 並び替えを明示したか</li>
+      <li>☐ 条件だけの件数と、取れた件数を突き合わせたか</li>
+      <li>☐ 発行SQLを、ToQueryStringかログで確認したか</li>
+      </ul>
+      <h2>おわりに</h2>
+      <p>EF Coreを触ったのは、破棄したプロトタイプの中だけです。それでも、ここで身につけた確認の順番が、本番のEF6でもそのまま使えることは分かりました。本番はいまもEF6 6.5.1のままです。次にEF Coreを触る機会があれば、この確認の型から入ります。</p>
+    `
+  },
   { id: 8, cat: "性能改善", status: "outline", statusLabel: "アウトライン", time: "準備中",
     title: "一覧の初回表示を測る方法：PowerShellで主要画面を繰り返し測る",
     excerpt: "改善の前に計測の仕組みを作る。検索条件3パターン×各3回、初回と2回目以降を分けて測り、結果を残す型と手順。",
