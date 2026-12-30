@@ -266,7 +266,7 @@
     </section>
 
     <section class="block" id="articles" style="padding-top:10px">
-      <div class="sec-head"><h2>記事一覧</h2><p>最初の10本 — 1本ずつ確認して公開します</p></div>
+      <div class="sec-head"><h2>記事一覧</h2><p>全11本 — 1本ずつ確認して公開します</p></div>
       <div class="filters" role="group" aria-label="カテゴリで絞り込む" id="catFilters">
         <button class="pill" data-cat="all" aria-pressed="true">すべて</button>
         <button class="pill" data-cat="性能改善" aria-pressed="false">性能改善</button>
@@ -275,16 +275,17 @@
         <button class="pill" data-cat="実装" aria-pressed="false">実装</button>
         <button class="pill" data-cat="テスト" aria-pressed="false">テスト</button>
         <button class="pill" data-cat="進め方" aria-pressed="false">進め方</button>
+        <button class="pill" data-cat="ブログ運営" aria-pressed="false">ブログ運営</button>
         <label class="searchbox"><span aria-hidden="true">⌕</span><input type="search" id="searchInput" placeholder="タイトル・キーワードで探す" aria-label="記事を検索" /></label>
       </div>
       <p class="count-note" id="countNote"></p>
       <div class="grid" id="cardGrid"></div>
       <div class="empty" id="emptyState">条件に合う記事がありません。キーワードを変えてみてください。</div>
 
-      <div class="meter" aria-label="最初の10本の進捗">
-        <div class="meter-head"><b>最初の10本の進捗</b><span>公開中 10本 ／ アウトライン 0本</span></div>
+      <div class="meter" aria-label="記事の進捗">
+        <div class="meter-head"><b>記事の進捗</b><span>公開中 11本 ／ アウトライン 0本</span></div>
         <div class="meter-track"><div class="meter-fill" style="width:100%"></div></div>
-        <p>薄い記事の量産はしません。1本ごとに事実確認と最終承認を通してから公開します。最初の10本は公開済みです。</p>
+        <p>薄い記事の量産はしません。1本ごとに事実確認と最終承認を通してから公開します。</p>
       </div>
     </section>
 
@@ -1341,6 +1342,55 @@ var options = context.ReferenceView
       <p>一貫して担当する進め方に、特別な方法はありませんでした。決めたことを次の工程で使い、使った結果を記録に残す。その当たり前の流れが切れた場所で、あとから困りました。</p>
       <p>工程を分担する開発でも、この進め方はそのまま使えると思います。引き継ぐ相手がいるなら、なおさら記録の残し方が大事になります。</p>
     `
+  },
+  {
+    id: 11, cat: "ブログ運営", status: "live", statusLabel: "公開中", time: "約5分", date: "2026年12月30日", hasAffiliate: true,
+    title: "ブログの公開先にGitHub Pagesを選んだ理由と、独自ドメインを付けるならの順番",
+    excerpt: "公開先にGitHub Pagesを選んだ理由と、独自ドメインを見送った判断。付ける場合の設定の順番とDNSレコードの中身を、公式ドキュメントで確認した手順で書きます。",
+    tags: ["GitHub Pages", "独自ドメイン", "ブログ運営"],
+    body: `
+      <blockquote class="pr-box">
+        <p>この記事にはアフィリエイトリンクが含まれています。リンクから商品を購入すると、売上の一部が当ブログに還元されることがあります。価格や在庫は購入時のものをご確認ください。</p>
+      </blockquote>
+      <h2>はじめに</h2>
+      <p>このブログはGitHub Pagesで公開しています。URLはkonbu1.github.ioで、独自ドメインはまだ付けていません。</p>
+      <p>公開先を決めるときに比べた候補と、GitHub Pagesを選んだ理由を書きます。あわせて、独自ドメインを付ける場合の設定の順番も書きます。こちらは自分で設定した話ではなく、GitHubの公式ドキュメントで確認した手順です。取得先のリンクにはPRと付けています。</p>
+      <h2>公開先の候補</h2>
+      <p>候補は2つでした。レンタルサーバーを借りてWordPressを立てる形と、GitHub Pagesに静的なHTMLを置く形です。</p>
+      <p>WordPressの利点は、管理画面から記事を書けることと、テーマやプラグインの選択肢が多いことです。アフィリエイトのリンク管理もプラグインで済みます。代わりに、サーバー代とドメイン代が毎年かかり、WordPress本体とプラグインの更新も自分で面倒を見ることになります。</p>
+      <p>GitHub Pagesは無料で、置くのはHTMLファイルだけです。サーバーの保守はありません。代わりに、管理画面のようなものはなく、記事の追加もHTMLの編集になります。流入を連れてくる仕組みはないので、読者には主に検索やSNSから来てもらうことになります。</p>
+      <p>自分は後者を選びました。理由は単純で、始める前に費用と保守を抱えたくなかったからです。ブログが続くかどうかも分からない段階で、年額の固定費を先に払う形は避けました。HTMLの編集は仕事で慣れているので、そこは負担になりませんでした。</p>
+      <h2>独自ドメインを見送った理由</h2>
+      <p>独自ドメインを付けると、URLが自分のものになります。公開先を移してもURLを保てるので、長く続けるなら付けたほうがいいものです。</p>
+      <p>それでも今は見送っています。先にやることが記事を書くことだったからです。ドメイン代自体は大きな金額ではありませんが、取得と設定と更新の管理が増えます。ブログが続く見通しが立ってからでも遅くないと判断しました。</p>
+      <p>留保も書いておきます。URLを変えると、検索エンジン側の評価の引き継ぎに手間がかかります。付けるなら記事数が少ないうちのほうが移行の手間は小さいです。自分の判断は、費用と手間を後回しにする代わりに、その手間を受け入れる形です。</p>
+      <h2>取得先の比べ方</h2>
+      <p>取得先を選ぶときに見るのは、初年度の価格より更新料です。初年度が安くても、2年目以降の更新料が高い取得先があります。ドメインは毎年払い続けるものなので、比べるなら更新料のほうです。</p>
+      <p>あわせて、DNSレコードを編集する管理画面の使いやすさと、Whois情報公開代行が無料かどうかも確認します。後述の設定ではDNSレコードを自分で入れるので、管理画面で迷わないことは、設定作業の途中で止まらないために大事です。</p>
+      <p>候補として並べるのは次の3社です。価格は変わるので、取得時に各社のページで確認してください。</p>
+      <ul>
+      <li>【PR】<a href="https://px.a8.net/svt/ejp?a8mat=4BIWSA+2P1ODU+CO4+15ORS2" rel="nofollow">XServerドメイン</a><img border="0" width="1" height="1" src="https://www19.a8.net/0.gif?a8mat=4BIWSA+2P1ODU+CO4+15ORS2" alt=""></li>
+      <li>【PR】<a href="https://px.a8.net/svt/ejp?a8mat=4BIWSA+2PN3ZM+50+2HHVNM" rel="nofollow">お名前.com</a><img border="0" width="1" height="1" src="https://www10.a8.net/0.gif?a8mat=4BIWSA+2PN3ZM+50+2HHVNM" alt=""></li>
+      <li>【PR】<a href="https://px.a8.net/svt/ejp?a8mat=4BIWSA+2Q8JLE+348+1C11DE" rel="nofollow">ムームードメイン</a><img border="0" width="1" height="1" src="https://www16.a8.net/0.gif?a8mat=4BIWSA+2Q8JLE+348+1C11DE" alt=""></li>
+      </ul>
+      <h2>設定の順番</h2>
+      <p>独自ドメインをGitHub Pagesに付ける場合、順番に注意が要ります。先にGitHub Pages側へ独自ドメインを保存してから、DNS側の設定をします。公式ドキュメントでは、リポジトリに独自ドメインを追加する前に、ドメインの所有確認をしておくことも勧められています。</p>
+      <p>逆の順番だと、DNSがGitHubを向いているのに、GitHub側でそのドメインを受け取る設定がない状態になります。GitHubの公式ドキュメントでは、この状態だと他者がそのドメインのサブドメインでサイトを公開できるようになりうると注意されています。設定作業の途中で放置しないことも含めて、Pages側を先に済ませるのが安全です。</p>
+      <h2>DNSレコードの中身</h2>
+      <p>apexドメイン（wwwなしのドメイン）には、Aレコードを4つ入れます。値はGitHub PagesのIPアドレスです。</p>
+      <pre>185.199.108.153
+185.199.109.153
+185.199.110.153
+185.199.111.153</pre>
+      <p>wwwのサブドメインには、CNAMEレコードで自分のGitHub Pagesのドメインを指します。値は「ユーザー名.github.io」の形です。apexとwwwの両方を設定しておくと、GitHub Pages側で相互にリダイレクトされます。</p>
+      <p>ワイルドカードのDNSレコード（*.example.comのような形）は使わないよう、公式ドキュメントで強く勧められています。取得先が既定のDNSレコードを自動で入れていたら、先に消しておきます。</p>
+      <h2>反映の確認とHTTPS</h2>
+      <p>DNSの変更が反映されるまで、最大で24時間かかることがあります。反映したかどうかは、digコマンドでAレコードが上の4つのIPアドレスに一致するかを見て確認します。Windowsにはdigが入っていないので、標準のnslookupやPowerShellのResolve-DnsNameを使うか、BINDを入れる形になります。</p>
+      <p>反映が済んだら、GitHub Pagesの設定でEnforce HTTPSを有効にします。使えるようになるまで最大で24時間かかることがあります。</p>
+      <h2>おわりに</h2>
+      <p>公開先は、費用と保守を抱えない形としてGitHub Pagesを選びました。独自ドメインは見送っていますが、付ける場合の順番は、Pages側の保存が先でDNSが後です。</p>
+      <p>ドメインを取るかどうかは、ブログが続く見通しが立った時点で改めて判断します。</p>
+    `
   }
 ];
 
@@ -1399,6 +1449,7 @@ function outlineBody(a){
     '<div class="ad-slot"><span class="ad-label">広告枠 ・ 準備中</span><p>提携プログラム（A8.net / もしもアフィリエイト等）の登録が済んだら、実際に使った書籍・サービスだけをここに置きます。現在はリンクを置いていません。</p></div>';
 }
 function liveBody(a){
+  if(a.hasAffiliate) return a.body;
   return a.body +
     '<div class="ad-slot"><span class="ad-label">広告 ・ PR</span><p>この枠には、提携プログラムの登録後に、記事の内容に関連し実際に確認した書籍・サービスだけを置きます。現在は準備中のため、リンクは置いていません。</p></div>';
 }
@@ -1411,10 +1462,10 @@ function openArticle(id){
   badge.textContent = a.statusLabel;
   badge.className = 'badge ' + (a.status === 'live' ? 'badge-live' : 'badge-outline');
   document.getElementById('rTitle').textContent = a.title;
-  document.getElementById('rNo').textContent = 'No.' + String(a.id).padStart(2,'0') + ' / 最初の10本';
+  document.getElementById('rNo').textContent = 'No.' + String(a.id).padStart(2,'0');
   document.getElementById('rTime').textContent = a.status === 'live' ? '読了目安 ' + a.time + (a.date ? ' ・ 公開日 ' + a.date : '') : 'ステータス：アウトライン（本文は準備中）';
   document.getElementById('rTags').textContent = a.tags.join(' / ');
-  document.getElementById('rPr').style.display = a.status === 'live' ? 'block' : 'none';
+  document.getElementById('rPr').style.display = (a.status === 'live' && !a.hasAffiliate) ? 'block' : 'none';
   document.getElementById('rBody').innerHTML = a.status === 'live' ? liveBody(a) : outlineBody(a);
   var prev = ARTICLES.find(function(x){ return x.id === id - 1; });
   var next = ARTICLES.find(function(x){ return x.id === id + 1; });
